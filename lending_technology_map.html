@@ -680,7 +680,7 @@ const MAPS = { lending:LENDING };
 const LENDING_CONTINUITY = {
   id:"lending-continuity", area:"lending", label:"Continuity plan",
   title:"Indirect lending continuity plan",
-  blurb:"Backup plan while MeridianLink's DecisionLender is out: TransUnion credit through DealerTrack and RouteOne, application data keyed into LoanWriter by hand, and documents (closing docs from DealerTrack) stored on a network drive.",
+  blurb:"Backup plan while MeridianLink's DecisionLender is out: TransUnion credit through DealerTrack and RouteOne, application data keyed into LoanWriter by hand, and each platform's documents, closing docs included, stored on a network drive.",
   W:1960, H:660,
   center:"loanwriter"
 };
@@ -691,15 +691,15 @@ LENDING_CONTINUITY.nodes = [
   { ref:"transunioni",    x:220, y:425,
     desc:"Pulls our credit reports for DealerTrack Tech and RouteOne directly while DecisionLender is out (normally TransUnion feeds DecisionLender)." },
   { ref:"dealertrack",    x:600, y:330,
-    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Handles all the documents for these loans, including the closing documents; they are saved to the network drive for storage. The application data is keyed into LoanWriter by hand." },
+    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Handles all the documents for its deals, including the closing documents; they are saved to the network drive for storage. The application data is keyed into LoanWriter by hand." },
   { ref:"routeone",       x:600, y:520,
-    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Its documents are saved to the network drive for storage, and the application data is keyed into LoanWriter by hand. DealerTrack Tech handles the closing documents." },
+    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Handles all the documents for its deals, including the closing documents; they are saved to the network drive for storage. The application data is keyed into LoanWriter by hand." },
   { ref:"loanwriter",     x:1360, y:425,
-    desc:"Consumer lending hub. Takes over the indirect applications while DecisionLender is out: the application data from DealerTrack Tech and RouteOne is keyed in by hand (the documents go to the network drive), and the loan then flows to COCC as normal. Its approval documents are saved to the network drive by hand. Closing documents come from DealerTrack Tech." },
+    desc:"Consumer lending hub. Takes over the indirect applications while DecisionLender is out: the application data from DealerTrack Tech and RouteOne is keyed in by hand (the documents go to the network drive), and the loan then flows to COCC as normal. Its approval documents are saved to the network drive by hand. Closing documents come from the dealer platform the deal came through (DealerTrack Tech or RouteOne)." },
   { ref:"cocc",           x:1740, y:425,
     desc:"Core banking platform and system of record. Receives the loans from LoanWriter through its normal direct connection." },
   { id:"networkdrive",    name:"Network drive",    type:"Document storage", tag:"DEFAULT", icon:"ND", kind:"storage",
-    x:880, y:130,  desc:"Under this plan, document storage defaults to a network drive. The documents from DealerTrack Tech (including closing documents) and RouteOne are saved there for storage, and LoanWriter's approval documents are saved there by hand." },
+    x:880, y:130,  desc:"Under this plan, document storage defaults to a network drive. The documents from DealerTrack Tech and RouteOne, including the closing documents for each platform's deals, are saved there for storage, and LoanWriter's approval documents are saved there by hand." },
 ];
 
 LENDING_CONTINUITY.edges = [

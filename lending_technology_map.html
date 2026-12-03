@@ -21,6 +21,7 @@
   --acct-a:#ffe07a;--acct-b:#f2a54e;
   --serv-a:#ffb3a7;--serv-b:#f07aa8;
   --coll-a:#ff9f8a;--coll-b:#e86a5a;
+  --q-a:#ffd36b;--q-b:#f5a53c;
   --accent:#69f1e0;
 }
 *{box-sizing:border-box}
@@ -99,6 +100,10 @@ svg.layer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .f-inactive .link.main{stroke-dasharray:6 7;stroke-width:1.8;opacity:.6}
 .f-unmapped .link.main{stroke-dasharray:3 8;stroke-linecap:round;stroke-width:1.8;opacity:.5}
 .edge.f-inactive.active .link.main,.edge.f-unmapped.active .link.main{opacity:1}
+.f-down .link.glow,.f-tbd .link.glow{display:none}
+.f-down .link.main{stroke-dasharray:3 6;stroke-linecap:round;stroke-width:2;opacity:.7}
+.f-tbd .link.main{stroke-dasharray:8 6;stroke-width:2.1;opacity:.85}
+.edge.f-down.active .link.main,.edge.f-tbd.active .link.main{opacity:1}
 .edge.dim .link{opacity:.12}
 .edge.dim .particle{opacity:.15}
 .edge.active .link:not(.back):not(.glow){opacity:1}
@@ -151,6 +156,14 @@ svg.layer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .k-commercial .tag{color:#ffd38a;border-color:#ffc46b44;background:#ffc46b10}
 .portal .node-core{border-style:dashed;border-color:#ffffff33}
 .portal .tag{color:#a9bdd0;border-color:#ffffff30;background:#ffffff08}
+/* A system that is out of service (continuity plans) and an open question */
+.down .node-core{border-style:dashed;border-color:#ff6b6b99;background:linear-gradient(145deg,#2a1520f2,#160d16f2)}
+.down .node-icon{filter:grayscale(1);opacity:.55}
+.down .node-name{color:#d9c3c8}
+.node.down .tag{color:#ff8f8f;border-color:#ff6b6b66;background:#ff6b6b14;font-weight:700}
+.k-question .node-core{border-style:dashed;border-color:#ffc15e88;background:linear-gradient(145deg,#2a2315f2,#17140cf2)}
+.k-question .node-icon{background:linear-gradient(140deg,var(--q-a),var(--q-b));color:#231505;font-size:18px}
+.k-question .tag{color:#ffd38a;border-color:#ffc15e66;background:#ffc15e14;font-weight:700}
 .pulse{position:absolute;inset:-7px;border:1px solid #65e9d044;border-radius:20px;animation:pulse 2.8s ease-out infinite;pointer-events:none}
 .k-mortgage .pulse{border-color:#ae91ff44}
 .k-commercial .pulse{border-color:#ffc46b44}
@@ -196,6 +209,8 @@ svg.layer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--sw);box-shadow:0 0 6px var(--sw)}
 .chip:hover,.chip:focus-visible{border-color:#65e8db;color:#fff;outline:none}
 .chip[aria-pressed="true"]{border-color:#65e8dbaa;color:#fff;background:#65e8db1f}
+.chip.plan{margin-left:auto;text-decoration:none;border-color:#ffc15e55;color:#ffd38a;background:#2a231599}
+.chip.plan:hover,.chip.plan:focus-visible{border-color:#ffc15e;color:#fff;background:#ffc15e1f}
 .node.filtered-out,.lane-group.filtered-out{display:none}
 .node.ghost{opacity:.38}
 .edge.filtered-out{visibility:hidden}
@@ -211,9 +226,12 @@ svg.layer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .lg.none{border-top-style:dotted;box-shadow:none}
 .lg.inactive{border-top-style:dashed;box-shadow:none;opacity:.7}
 .lg.unmapped{border-top-style:dotted;box-shadow:none;opacity:.8}
+.lg.down{border-top-style:dotted;box-shadow:none}
+.lg.tbd{border-top-style:dashed}
 .legend-sep{width:1px;height:12px;background:#ffffff22}
 .swatch{width:10px;height:10px;border-radius:3px}
 .swatch.portal{border:1px dashed #ffffff66}
+.swatch.down{border:1px dashed #ff6b6b}
 .controls{position:absolute;bottom:18px;right:24px;display:flex;gap:7px;z-index:3}
 footer{height:31px;flex-shrink:0;border-top:1px solid #ffffff0d;padding:0 32px;display:flex;align-items:center;justify-content:space-between;color:#687f95;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
 
@@ -225,6 +243,7 @@ footer{height:31px;flex-shrink:0;border-top:1px solid #ffffff0d;padding:0 32px;d
   .heading{left:16px;top:14px}.heading h1{font-size:18px}.heading p{display:none}
   .hint{display:none}
   .btn-text,.filter-label{display:none}
+  .chip.plan{margin-left:0;order:-1}
   .filters{left:16px;right:16px;top:62px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
   .filters::-webkit-scrollbar{display:none}
   .brand-sub{display:none}
@@ -273,7 +292,7 @@ footer{height:31px;flex-shrink:0;border-top:1px solid #ffffff0d;padding:0 32px;d
   .p-map .caption{fill:#7a8b9c;font-size:11px}
   .p-map .link{opacity:1;stroke-width:2.4}
   .p-map .is-manual .link.main{stroke-width:2.6}
-  .p-map .f-inactive .link.main,.p-map .f-unmapped .link.main{opacity:.9}
+  .p-map .f-inactive .link.main,.p-map .f-unmapped .link.main,.p-map .f-down .link.main,.p-map .f-tbd .link.main{opacity:.9}
   .p-map .chev{stroke-width:2.4}
   .p-map .node-core{background:#fff;border:1.5px solid var(--kc,#c9d3df);box-shadow:0 1px 3px #0d1b2a1f;min-width:166px}
   .p-map .node-name{font-size:15px;color:var(--ink)}
@@ -282,7 +301,9 @@ footer{height:31px;flex-shrink:0;border-top:1px solid #ffffff0d;padding:0 32px;d
   .k-core{--kc:#4fc9c0;--kt:#0c7d75}.k-mortgage{--kc:#8f86f5;--kt:#4b48c4}.k-commercial{--kc:#f0a85a;--kt:#a85a12}
   .k-consumer{--kc:#ef8bb3;--kt:#b2366c}.k-storage{--kc:#97aac0;--kt:#4b5f76}.k-construction{--kc:#c9a172;--kt:#7f5626}
   .k-indirect{--kc:#a9cc52;--kt:#55731a}.k-smallbiz{--kc:#4fcf92;--kt:#16804f}.k-ai{--kc:#a796f5;--kt:#6a43c9}
-  .k-area{--kc:#aebbcb;--kt:#3b4b5c}
+  .k-area{--kc:#aebbcb;--kt:#3b4b5c}.k-question{--kc:#e0a63a;--kt:#8a5a00}.node.down{--kc:#e06464;--kt:#b42323}
+  .p-map .down .node-core,.p-map .k-question .node-core{border-style:dashed}
+  .p-map .down .node-name{color:var(--ink)}
   .print-sheet .k-integration .node-icon{background:#e9f7f5;color:#0f7f74;border:1px solid #9ad8d0}
   .p-map .unlinked .node-core,.p-map .portal .node-core{border-style:dashed}
   .p-map .tile-desc,.p-map .tile-meta{color:var(--soft)}
@@ -648,6 +669,77 @@ LENDING.units = [
 // Every mapped area: MAPS.<area id> = its map
 const MAPS = { lending:LENDING };
 
+/* ---------- Plans ---------- */
+// A plan is a separate page under an area (e.g. a continuity plan for an outage).
+// Same shape as an area map plus id, area (its parent area's id) and label. It is
+// opened from a button in the parent area's filter bar, or at #<plan id>. It is not
+// counted on the overview. References ({ ref:"…" }) to the parent area's systems are
+// drawn at full strength; they may also override type, tag and desc, and take
+// status:"down" for a system that is out of service.
+// Extra flows used by plans: "down" (unavailable during the outage) and "tbd" (open question).
+const LENDING_CONTINUITY = {
+  id:"lending-continuity", area:"lending", label:"Continuity plan",
+  title:"Indirect lending continuity plan",
+  blurb:"Backup plan while MeridianLink's DecisionLender is out: TransUnion credit through DealerTrack and RouteOne, then the full application keyed into LoanWriter by hand.",
+  W:1960, H:900,
+  center:"loanwriter"
+};
+
+LENDING_CONTINUITY.nodes = [
+  { ref:"decisionlender", x:220, y:130, status:"down", tag:"OUT", type:"MeridianLink · indirect hub",
+    desc:"MeridianLink's DecisionLender, the indirect lending hub, is out. While it is down, DealerTrack Tech and RouteOne applications can't reach it, so they go through this plan instead." },
+  { ref:"transunioni",    x:220, y:425,
+    desc:"Pulls our credit reports for DealerTrack Tech and RouteOne directly while DecisionLender is out (normally TransUnion feeds DecisionLender)." },
+  { ref:"dealertrack",    x:600, y:330,
+    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself and produces the full application, which is keyed into LoanWriter by hand. Open question: does it generate the closing documents?" },
+  { ref:"routeone",       x:600, y:520,
+    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself and produces the full application, which is keyed into LoanWriter by hand. Open question: does it generate the closing documents?" },
+  { id:"fullapp",         name:"Full application", type:"Output · manual handoff", icon:"AP", kind:"integration",
+    x:980, y:425,  desc:"The completed application from DealerTrack Tech or RouteOne, with the TransUnion credit report. It is connected to LoanWriter manually: the documents from the application are keyed into LoanWriter by hand." },
+  { ref:"loanwriter",     x:1360, y:425,
+    desc:"Consumer lending hub. Takes over the indirect applications while DecisionLender is out: documents from the full application are keyed in by hand, and the loan then flows to COCC as normal. Should be able to produce the closing documents through Wolters Kluwer; how that works is still to be confirmed." },
+  { ref:"cocc",           x:1740, y:425,
+    desc:"Core banking platform and system of record. Receives the loans from LoanWriter through its normal direct connection." },
+  { id:"closingdocs",     name:"Closing documents", type:"Open question", tag:"?", icon:"?", kind:"question",
+    x:980, y:740,  desc:"Open question: where do the closing documents come from? Do DealerTrack Tech and RouteOne generate them, or does LoanWriter make them for us? LoanWriter should be able to through Wolters Kluwer, but how exactly that works still has to be figured out." },
+  { id:"wolterskluwer",   name:"Wolters Kluwer",   type:"Loan documents", icon:"WK", kind:"integration",
+    x:1360, y:740, desc:"Loan document provider. LoanWriter should be able to produce the closing documents through Wolters Kluwer; how exactly that works is still to be confirmed." }
+];
+
+LENDING_CONTINUITY.edges = [
+  { from:"decisionlender", to:"dealertrack",   flow:"down", note:"MeridianLink outage · unavailable" },
+  { from:"decisionlender", to:"routeone",      flow:"down", note:"MeridianLink outage · unavailable" },
+  { from:"transunioni",    to:"dealertrack",   flow:"both", note:"Pulls our credit reports" },
+  { from:"transunioni",    to:"routeone",      flow:"both", note:"Pulls our credit reports" },
+  { from:"dealertrack",    to:"fullapp",       flow:"one",  note:"Completed application" },
+  { from:"routeone",       to:"fullapp",       flow:"one",  note:"Completed application" },
+  { from:"fullapp",        to:"loanwriter",    flow:"one",  manual:true, note:"Documents from the application keyed into LoanWriter by hand" },
+  { from:"loanwriter",     to:"cocc",          flow:"both", note:"Direct connection · normal flow" },
+  { from:"dealertrack",    to:"closingdocs",   flow:"tbd",  note:"Option 1: does DealerTrack generate the closing docs?" },
+  { from:"routeone",       to:"closingdocs",   flow:"tbd",  note:"Option 1: does RouteOne generate the closing docs?" },
+  { from:"loanwriter",     to:"wolterskluwer", flow:"tbd",  note:"Option 2: LoanWriter makes them via Wolters Kluwer · how it works TBD" },
+  { from:"wolterskluwer",  to:"closingdocs",   flow:"tbd",  note:"Option 2: closing docs from LoanWriter via Wolters Kluwer" }
+];
+
+LENDING_CONTINUITY.lanes = [
+  { label:"Out of service",    x:50,   y:60,  w:340, h:140, units:[] },
+  { label:"Credit bureau",     x:50,   y:260, w:340, h:330, units:[] },
+  { label:"Dealer platforms",  x:430,  y:260, w:340, h:330, units:[] },
+  { label:"Manual handoff",    x:810,  y:260, w:340, h:330, units:[] },
+  { label:"Consumer lending",  x:1190, y:260, w:340, h:330, units:[] },
+  { label:"Core banking",      x:1570, y:260, w:340, h:330, units:[] },
+  { label:"Open question · closing documents", x:430, y:660, w:1100, h:190, units:[] }
+];
+
+LENDING_CONTINUITY.captions = [
+  { text:"Dealer platforms generate them?", x:640, y:830, units:[] },
+  { text:"Or LoanWriter via Wolters Kluwer?", x:1330, y:830, units:[] }
+];
+
+LENDING_CONTINUITY.units = [];
+
+const PLANS = [LENDING_CONTINUITY];
+
 // flow: "both" (bidirectional) | "one" (from → to) | "none" (no integration) | "inactive" (available, not in use)
 // "unmapped" is used only by the overview, for areas that are not mapped yet.
 const FLOW = {
@@ -655,14 +747,16 @@ const FLOW = {
   one:    { label:"One-way",        color:"#8ea6ff" },
   none:   { label:"No integration", color:"#6b7c8f" },
   inactive: { label:"Not active",   color:"#8193a8" },
+  down:   { label:"Out of service", color:"#ff6b6b" },
+  tbd:    { label:"To be confirmed", color:"#ffc15e" },
   unmapped: { label:"Not mapped yet", color:"#6f849b" }
 };
 const MANUAL_COLOR = "#ff8fc8";
 const edgeColor = e => e.manual ? MANUAL_COLOR : FLOW[e.flow].color;
 
-const KIND_LABEL = { ai:"AI provider", smallbiz:"Small business hub", indirect:"Indirect hub", core:"Core platform", mortgage:"Mortgage hub", commercial:"Commercial hub", consumer:"Consumer hub", integration:"Integration", storage:"Cold storage", construction:"Construction" };
+const KIND_LABEL = { ai:"AI provider", smallbiz:"Small business hub", indirect:"Indirect hub", core:"Core platform", mortgage:"Mortgage hub", commercial:"Commercial hub", consumer:"Consumer hub", integration:"Integration", storage:"Cold storage", construction:"Construction", question:"Open question" };
 // Legend swatch for each coloured kind, in legend order: [colour token prefix from :root, label]
-const KIND_SWATCH = { core:["core", "Core"], mortgage:["mort", "Mortgage"], commercial:["comm", "Commercial"], consumer:["cons-hub", "Consumer"], storage:["stor", "Cold storage"], construction:["cons", "Construction"], indirect:["ind", "Indirect"], smallbiz:["sb", "Small business"], ai:["ai", "AI"] };
+const KIND_SWATCH = { core:["core", "Core"], mortgage:["mort", "Mortgage"], commercial:["comm", "Commercial"], consumer:["cons-hub", "Consumer"], storage:["stor", "Cold storage"], construction:["cons", "Construction"], indirect:["ind", "Indirect"], smallbiz:["sb", "Small business"], ai:["ai", "AI"], question:["q", "Open question"] };
 
 /* ============================================================ */
 
@@ -687,22 +781,29 @@ AREAS.forEach(a => (MAPS[a.id]?.nodes || []).forEach(n => {
   if (HOME[n.id]) console.warn(`System id "${n.id}" is used in both ${HOME[n.id].area.id} and ${a.id}; ids must be unique`);
   else HOME[n.id] = { area:a, node:n };
 }));
+// A plan's own systems (not its references) are found in the plan
+PLANS.forEach(p => p.nodes.forEach(n => {
+  const a = AREAS.find(x => x.id === p.area);
+  if (n.ref) return;
+  if (HOME[n.id]) console.warn(`System id "${n.id}" in plan ${p.id} is already used; ids must be unique`);
+  else HOME[n.id] = { area:a, node:n, plan:p };
+}));
 const mapped = a => !!MAPS[a.id];
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const countOf = a => mapped(a) ? { systems:MAPS[a.id].nodes.filter(n => !n.ref).length, links:MAPS[a.id].edges.length } : null;
 
-function areaView(a) {
-  const m = MAPS[a.id];
+// An area's map, or a plan under it (m = the plan)
+function areaView(a, m = MAPS[a.id]) {
   const nodes = m.nodes.map(n => {
     if (!n.ref) { n.units = [].concat(n.unit); return n; }
     const h = HOME[n.ref];
     if (!h) { console.warn(`${a.id}: no system with id "${n.ref}" to reference`); return null; }
     const { el:_e, units:_u, ...src } = h.node;
-    return { ...src, id:n.ref, x:n.x, y:n.y, desc:n.desc ?? src.desc, unit:n.unit, units:[].concat(n.unit ?? []), home:h.area, portal:src.kind !== "core" };
+    return { ...src, id:n.ref, x:n.x, y:n.y, type:n.type ?? src.type, tag:n.tag ?? src.tag, desc:n.desc ?? src.desc, status:n.status, unit:n.unit, units:[].concat(n.unit ?? []), home:h.area, portal:src.kind !== "core" && h.area !== a };
   }).filter(Boolean);
   const ids = new Set(nodes.map(n => n.id));
-  const edges = m.edges.filter(e => ids.has(e.from) && ids.has(e.to) || console.warn(`${a.id}: edge ${e.from} → ${e.to} names a system not in this map`));
-  return { id:a.id, area:a, title:m.title, blurb:m.blurb, W:m.W, H:m.H, center:m.center, contextUnits:m.contextUnits || [], units:m.units || [], nodes, edges, lanes:m.lanes || [], captions:m.captions || [] };
+  const edges = m.edges.filter(e => ids.has(e.from) && ids.has(e.to) || console.warn(`${m.id || a.id}: edge ${e.from} → ${e.to} names a system not in this map`));
+  return { id:m.id || a.id, area:a, plan:m.id ? m : null, title:m.title, blurb:m.blurb, W:m.W, H:m.H, center:m.center, contextUnits:m.contextUnits || [], units:m.units || [], nodes, edges, lanes:m.lanes || [], captions:m.captions || [] };
 }
 
 // The overview: the core at the centre, one tile per area around it. Lines are
@@ -788,10 +889,10 @@ function buildNode(n) {
     e.appendChild(core);
   } else {
     const tag = n.portal ? `↗ ${n.home.label.toUpperCase()}` : n.tag;
-    e.className = `node k-${n.kind}${n.unlinked ? " unlinked" : ""}${n.portal ? " portal" : ""}`;
-    e.setAttribute("aria-label", n.portal ? `${n.name}, ${n.type}, in ${n.home.label}. Opens the ${n.home.label} map` : `${n.name}, ${n.type}`);
+    e.className = `node k-${n.kind}${n.unlinked ? " unlinked" : ""}${n.portal ? " portal" : ""}${n.status === "down" ? " down" : ""}`;
+    e.setAttribute("aria-label", n.portal ? `${n.name}, ${n.type}, in ${n.home.label}. Opens the ${n.home.label} map` : `${n.name}, ${n.type}${n.status === "down" ? ", out of service" : ""}`);
     if (n.portal) e.title = `Open in the ${n.home.label} map`;
-    e.innerHTML = `${HUB_KINDS.includes(n.kind) && !n.portal && !reduceMotion ? '<div class="pulse"></div>' : ""}
+    e.innerHTML = `${HUB_KINDS.includes(n.kind) && !n.portal && n.status !== "down" && !reduceMotion ? '<div class="pulse"></div>' : ""}
     <div class="node-core"><div class="node-icon"></div><div><div class="node-name"></div><div class="node-type"></div></div>${tag ? '<span class="tag"></span>' : ""}</div>`;
     e.querySelector(".node-icon").textContent = n.icon;
     e.querySelector(".node-name").textContent = n.name;
@@ -843,6 +944,7 @@ function buildLegend(v) {
   const kinds = new Set(v.nodes.map(n => n.kind));
   const sw = Object.keys(KIND_SWATCH).filter(k => kinds.has(k)).map(k => item(swatch(gradient(KIND_SWATCH[k][0])), KIND_SWATCH[k][1]));
   if (v.nodes.some(n => n.portal)) sw.push(item(swatch("#101c2a", "portal"), "In another area"));
+  if (v.nodes.some(n => n.status === "down")) sw.push(item(swatch("#2a1520", "down"), "Out of service"));
   if (sw.length) v.legend.push(el("span", "legend-sep"), ...sw);
 }
 
@@ -1078,6 +1180,8 @@ function connectionsOf(v, id) {
     if (e.flow === "one") arrow = e.from === id ? "→" : "←";
     if (e.flow === "none") arrow = "○";
     if (e.flow === "inactive" || e.flow === "unmapped") arrow = "⋯";
+    if (e.flow === "down") arrow = "✕";
+    if (e.flow === "tbd") arrow = "?";
     return { other: v.byId[other], arrow, edge: e };
   });
 }
@@ -1102,13 +1206,13 @@ function select(id) {
   });
 
   const empty = n.kind === "area" && !mapped(n.area);
-  $("pKicker").textContent = n.kind === "area" ? (empty ? "Not mapped yet" : "Business area") : (KIND_LABEL[n.kind] || "Platform details");
+  $("pKicker").textContent = n.kind === "area" ? (empty ? "Not mapped yet" : "Business area") : n.status === "down" ? "Out of service" : (KIND_LABEL[n.kind] || "Platform details");
   $("pTitle").textContent = n.name;
   $("pDesc").textContent = n.desc;
   $("pNote").hidden = !empty;
   $("pNote").textContent = empty ? "This area's systems and integrations haven't been added to the atlas yet." : "";
   $("pDetail").hidden = empty;
-  homeLink = n.home && n.home !== view.area ? { area:n.home.id, id:n.id } : null;
+  homeLink = n.home && (n.home !== view.area || view.plan) ? { area:n.home.id, id:n.id } : null;
   $("pHome").hidden = !homeLink;
   if (homeLink) $("pHome").textContent = `Open in the ${n.home.label} map ↗`;
   const host = $("pConnections");
@@ -1188,7 +1292,7 @@ function countsText(shownCount, edgeCount) {
     const m = AREAS.filter(mapped);
     return `${AREAS.length} areas  /  ${m.length} mapped  /  ${m.reduce((s, a) => s + countOf(a).systems, 0)} systems`;
   }
-  const systems = view.nodes.filter(n => !n.home).length;   // references are counted in their home area
+  const systems = view.plan ? view.nodes.length : view.nodes.filter(n => !n.home).length;   // references are counted in their home area (a plan counts all it shows)
   return activeUnits.size
     ? `${shownCount} of ${systems} systems  /  ${edgeCount} of ${view.edges.length} connections`
     : `${plural(systems, "system")}  /  ${plural(view.edges.length, "connection")}`;
@@ -1226,16 +1330,21 @@ function show(id) {
   laneLayer.replaceChildren(...v.lanes.map(l => l.g), ...v.captions.map(c => c.g));
   edgesG.replaceChildren(...v.edges.map(e => e.g));
   nodesHost.replaceChildren(...v.nodes.map(n => n.el));
-  filtersHost.replaceChildren(...(v.chips.length ? [filterLabel, ...v.chips.map(c => c.el)] : []));
-  filtersHost.hidden = !v.chips.length;
+  const plans = v.area && !v.plan ? PLANS.filter(p => p.area === v.id) : [];
+  filtersHost.replaceChildren(...(v.chips.length ? [filterLabel, ...v.chips.map(c => c.el)] : []), ...plans.map(planButton));
+  filtersHost.hidden = !v.chips.length && !plans.length;
   legendHost.replaceChildren(...v.legend);
   const crumbs = $("crumbs");
   if (v.area) {
     const home = el("a", null, "‹ Bank overview");
     home.href = "#overview";
-    const here = el("span", null, v.area.label);
+    const here = el("span", null, v.plan ? v.plan.label : v.area.label);
     here.setAttribute("aria-current", "page");
-    crumbs.replaceChildren(home, el("span", "sep", "/"), here);
+    if (v.plan) {
+      const up = el("a", null, v.area.label);
+      up.href = `#${v.area.id}`;
+      crumbs.replaceChildren(home, el("span", "sep", "/"), up, el("span", "sep", "/"), here);
+    } else crumbs.replaceChildren(home, el("span", "sep", "/"), here);
   } else crumbs.replaceChildren("Systems landscape / Bank-wide");
   $("title").textContent = v.title;
   $("blurb").textContent = v.blurb;
@@ -1249,6 +1358,16 @@ function show(id) {
   applyFilter(false);
   if (!reduceMotion) { canvas.classList.remove("enter"); void canvas.offsetWidth; canvas.classList.add("enter"); clearTimeout(enterTimer); enterTimer = setTimeout(() => canvas.classList.remove("enter"), 500); }
   return true;
+}
+
+// The button in an area's filter bar that opens one of its plans
+function planButton(p) {
+  if (!p.button) {
+    p.button = el("a", "chip plan", `⚑ ${p.label} →`);
+    p.button.href = `#${p.id}`;
+    p.button.title = p.title;
+  }
+  return p.button;
 }
 
 const hashFor = () => view.area ? `#${view.id}${activeUnits.size ? `&units=${[...activeUnits].join(",")}` : ""}` : "#overview";
@@ -1289,7 +1408,7 @@ function go(id, sel) {
 
 /* ---------- search across every area ---------- */
 const q = $("q"), results = $("results"), searchWrap = $("search"), searchToggle = $("searchToggle");
-const INDEX = Object.values(HOME).map(({ area, node }) => ({ area, node, unit:MAPS[area.id].units?.find(u => u.id === [].concat(node.unit)[0]) }));
+const INDEX = Object.values(HOME).map(({ area, node, plan }) => ({ area, node, plan, unit:(plan || MAPS[area.id]).units?.find(u => u.id === [].concat(node.unit)[0]) }));
 let hits = [], cursor = -1;
 
 function findSystems(text) {
@@ -1308,7 +1427,7 @@ function renderResults() {
     li.id = `result${i}`;
     li.setAttribute("role", "option");
     li.setAttribute("aria-selected", i === cursor);
-    txt.append(el("b", null, h.node.name), el("small", null, `${h.node.type} · ${h.area.label}${h.unit ? ` › ${h.unit.label}` : ""}`));
+    txt.append(el("b", null, h.node.name), el("small", null, `${h.node.type} · ${h.area.label}${h.plan ? ` › ${h.plan.label}` : h.unit ? ` › ${h.unit.label}` : ""}`));
     li.append(el("div", "node-icon", h.node.icon), txt);
     li.addEventListener("mousedown", e => e.preventDefault()); // keep focus in the box until chosen
     li.addEventListener("click", () => choose(i));
@@ -1337,7 +1456,7 @@ function choose(i) {
   hits = []; cursor = -1;
   closeSearch();
   q.blur();
-  go(h.area.id, h.node.id);
+  go(h.plan ? h.plan.id : h.area.id, h.node.id);
 }
 
 q.addEventListener("input", () => { hits = findSystems(q.value); cursor = hits.length ? 0 : -1; renderResults(); });
@@ -1385,7 +1504,7 @@ $("download").addEventListener("click", async () => {
 // Built from the live view each time (current filter and node positions), then shown
 // only by the print stylesheet. Page 1 is the map and legend, then a systems directory.
 // From the overview, page 1 is the overview, then a directory for each mapped area.
-const PRINT_COLOR = { both:"#12a191", one:"#4f6be6", manual:"#d6428c", inactive:"#8a9aac", none:"#8a9aac", unmapped:"#9aa8b8" };
+const PRINT_COLOR = { both:"#12a191", one:"#4f6be6", manual:"#d6428c", inactive:"#8a9aac", none:"#8a9aac", unmapped:"#9aa8b8", down:"#d64545", tbd:"#d08a12" };
 const printColor = e => e.manual ? PRINT_COLOR.manual : PRINT_COLOR[e.flow];
 const KIND_INFO = {
   core:         ["Core banking", "System of record for accounts and loans"],
@@ -1397,7 +1516,8 @@ const KIND_INFO = {
   construction: ["Construction", "Construction loan administration"],
   storage:      ["Cold storage", "Document and record archive"],
   ai:           ["AI", "AI platform"],
-  integration:  ["Integration", "Vendor, partner or data service"]
+  integration:  ["Integration", "Vendor, partner or data service"],
+  question:     ["Open question", "Still to be decided or confirmed"]
 };
 const FLOW_INFO = [
   { key:"both",     label:"Bidirectional",    text:"Automated integration; data moves both ways." },
@@ -1405,11 +1525,13 @@ const FLOW_INFO = [
   { key:"manual",   label:"Manual process",   text:"Data is moved by hand (re-keying, imaging or upload)." },
   { key:"inactive", label:"Not active (API)", text:"Connection is available or planned but not in use." },
   { key:"none",     label:"No integration",   text:"Related systems with no data exchange." },
-  { key:"unmapped", label:"Not mapped yet",   text:"The area's systems have not been added to the atlas yet." }
+  { key:"unmapped", label:"Not mapped yet",   text:"The area's systems have not been added to the atlas yet." },
+  { key:"down",     label:"Out of service",   text:"Normally in use, but unavailable during the outage." },
+  { key:"tbd",      label:"To be confirmed", text:"A possible route that is still an open question." }
 ];
 const lineSample = key => {
   const svg = svgEl("svg", { width:34, height:10, viewBox:"0 0 34 10" });
-  const dash = { manual:"6 4", inactive:"5 5", none:"1.5 5", unmapped:"1.5 5" }[key];
+  const dash = { manual:"6 4", inactive:"5 5", none:"1.5 5", unmapped:"1.5 5", down:"1.5 4", tbd:"6 4" }[key];
   svg.appendChild(svgEl("line", { x1:1, y1:5, x2:33, y2:5, stroke:PRINT_COLOR[key], "stroke-width":2.4, "stroke-linecap":"round", ...(dash ? { "stroke-dasharray":dash } : {}) }));
   if (key === "one") svg.appendChild(svgEl("path", { d:"M 15 1.5 L 20 5 L 15 8.5", fill:"none", stroke:PRINT_COLOR.one, "stroke-width":2, "stroke-linecap":"round", "stroke-linejoin":"round" }));
   return svg;
@@ -1432,8 +1554,10 @@ function directory(v, nodes, edges, date, heading) {
   dh.append(dt, el("div", "p-meta", date));
   page.appendChild(dh);
   const ids = new Set(nodes.map(n => n.id));
-  const ARROW = { both:"↔", none:"○", inactive:"⋯" };
-  [...v.units].sort((a, b) => v.contextUnits.includes(b.id) - v.contextUnits.includes(a.id)).forEach(u => {
+  const ARROW = { both:"↔", none:"○", inactive:"⋯", down:"✕", tbd:"?" };
+  // A plan has no business units: list all of its systems in one group
+  const units = v.units.length ? v.units : [{ id:undefined, label:"Systems in this plan", color:"#8a9aac" }];
+  [...units].sort((a, b) => v.contextUnits.includes(b.id) - v.contextUnits.includes(a.id)).forEach(u => {
     const group = nodes.filter(n => n.units[0] === u.id).sort((a, b) => (a.kind === "integration") - (b.kind === "integration"));
     if (!group.length) return;
     const sec = el("div", "p-unit"), h = el("h3"), dot = el("i"), table = el("table"), body = el("tbody");
@@ -1441,13 +1565,13 @@ function directory(v, nodes, edges, date, heading) {
     h.append(dot, u.label);
     group.forEach(n => {
       const tr = el("tr"), sys = el("div", `p-sys k-${n.kind}`), names = el("div"), conns = el("td");
-      names.append(el("b", null, n.name), el("small", null, n.tag ? `${n.type} · ${n.tag}` : n.type));
+      names.append(el("b", null, n.name), el("small", null, n.status === "down" ? `${n.type} · out of service` : n.tag && n.tag !== "?" ? `${n.type} · ${n.tag}` : n.type));
       sys.append(el("div", "node-icon", n.icon), names);
       const td1 = el("td"); td1.appendChild(sys);
       connectionsOf(v, n.id).filter(c => ids.has(c.other.id) && edges.includes(c.edge)).forEach(c => {
         const row = el("span", "p-conn"), arrow = el("em", null, c.edge.flow === "one" ? (c.edge.from === n.id ? "→" : "←") : ARROW[c.edge.flow]);
         arrow.style.color = printColor(c.edge);
-        const extra = [c.edge.manual && "manual", c.edge.flow === "inactive" && "not active", c.other.portal && `in ${c.other.home.label}`].filter(Boolean).join(", ");
+        const extra = [c.edge.manual && "manual", c.edge.flow === "inactive" && "not active", c.edge.flow === "down" && "out of service", c.edge.flow === "tbd" && "to be confirmed", c.other.portal && `in ${c.other.home.label}`].filter(Boolean).join(", ");
         row.append(arrow, c.other.name + (extra ? ` (${extra})` : ""));
         conns.appendChild(row);
       });
@@ -1478,8 +1602,8 @@ function buildPrint() {
     const h = el("header", "p-head"), brand = el("div", "p-brand"), txt = el("div"), meta = el("div", "p-meta");
     brand.append(el("div", "logo", "✳"), txt);
     txt.append(el("div", "p-eyebrow", "Integration Atlas · Systems landscape"), el("h1", null, view.title), el("p", null, view.blurb));
-    const viewLine = el("div"); viewLine.append("View: "); viewLine.appendChild(el("b", null, ov ? "Bank-wide overview" : unitNames.length ? unitNames.join(", ") : "All business units"));
-    meta.append(viewLine, el("div", null, ov ? $("counts").textContent.replace(/\s+\/\s+/g, " · ") : `${vis.filter(n => !n.home).length} systems · ${visEdges.length} connections`), el("div", null, date));
+    const viewLine = el("div"); viewLine.append("View: "); viewLine.appendChild(el("b", null, ov ? "Bank-wide overview" : view.plan ? `${view.area.label} · ${view.plan.label}` : unitNames.length ? unitNames.join(", ") : "All business units"));
+    meta.append(viewLine, el("div", null, ov ? $("counts").textContent.replace(/\s+\/\s+/g, " · ") : `${vis.filter(n => view.plan || !n.home).length} systems · ${visEdges.length} connections`), el("div", null, date));
     h.append(brand, meta);
     return h;
   };
@@ -1532,6 +1656,12 @@ function buildPrint() {
     "Lines show only that an area exchanges data with the core, not individual integrations.",
     "Dashed tiles mark areas that are not mapped yet.",
     ...(mappedAreas.length ? [`Systems in ${mappedAreas.map(a => a.label).join(", ")} are listed on the following pages.`] : [])
+  ] : view.plan ? [
+    "Shaded panels group the steps of the plan, left to right.",
+    ...(vis.some(n => n.status === "down") ? ["Red dashed systems and lines are out of service."] : []),
+    ...(visEdges.some(e => e.manual) ? ["Pink dashed lines are manual steps."] : []),
+    ...(visEdges.some(e => e.flow === "tbd") ? ["Amber dashed lines and question marks are open questions still to be answered."] : []),
+    "System details and connections are listed on the following page."
   ] : [
     "Shaded panels group systems by business unit.",
     "Coloured icons mark each unit's main platform; tags such as HUB and CORE name its role.",
@@ -1587,6 +1717,7 @@ window.addEventListener("resize", () => {
 });
 
 AREAS.filter(mapped).forEach(a => { views[a.id] = buildView(areaView(a)); });
+PLANS.forEach(p => { views[p.id] = buildView(areaView(AREAS.find(a => a.id === p.area), p)); });
 views.overview = buildView(overviewView());
 route();
 resizeStars();

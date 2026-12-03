@@ -222,7 +222,7 @@ svg.layer{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .legend-line{height:2px;width:22px;background:linear-gradient(90deg,#63efdd,#789aff);box-shadow:0 0 7px #63efdd66}
 .legend-dash{height:0;width:22px;border-top:1px dashed #87a1c8}
 .lg{width:24px;height:0;border-top:2px solid var(--ec);box-shadow:0 0 6px var(--ec)}
-.lg.manual{border-top-style:dashed}
+.lg.manual,.lg.keyed{border-top-style:dashed}
 .lg.none{border-top-style:dotted;box-shadow:none}
 .lg.inactive{border-top-style:dashed;box-shadow:none;opacity:.7}
 .lg.unmapped{border-top-style:dotted;box-shadow:none;opacity:.8}
@@ -565,7 +565,7 @@ LENDING.nodes = [
 ];
 
 // flow: "both" (bidirectional) | "one" (from → to) | "none" (no integration)
-// manual: true marks a manual process (pink, dashed). bend: optional curve tightness (default .45)
+// manual: true marks a manual process (pink, dashed); add keyed: true for data keyed in by hand (red, dashed). bend: optional curve tightness (default .45)
 // c1 / c2: control-point offsets for a hand-tuned curve. via: [[x, y], ...] world waypoints for a routed line
 LENDING.edges = [
   { from:"transunion",     to:"loanwriter",  flow:"one" },
@@ -691,13 +691,11 @@ LENDING_CONTINUITY.nodes = [
   { ref:"transunioni",    x:220, y:425,
     desc:"Pulls our credit reports for DealerTrack Tech and RouteOne directly while DecisionLender is out (normally TransUnion feeds DecisionLender)." },
   { ref:"dealertrack",    x:600, y:330,
-    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself and produces the full application. Its documents are saved to the network drive for storage, and the application data is keyed into LoanWriter by hand. Open question: does it generate the closing documents?" },
+    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Its documents are saved to the network drive for storage, and the application data is keyed into LoanWriter by hand. Open question: does it generate the closing documents?" },
   { ref:"routeone",       x:600, y:520,
-    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself and produces the full application. Its documents are saved to the network drive for storage, and the application data is keyed into LoanWriter by hand. Open question: does it generate the closing documents?" },
-  { id:"fullapp",         name:"Full application", type:"Output · manual handoff", icon:"AP", kind:"integration",
-    x:980, y:425,  desc:"The completed application from DealerTrack Tech or RouteOne, with the TransUnion credit report. Its data is transferred to LoanWriter manually, keyed in by hand; the documents go to the network drive for storage." },
+    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Its documents are saved to the network drive for storage, and the application data is keyed into LoanWriter by hand. Open question: does it generate the closing documents?" },
   { ref:"loanwriter",     x:1360, y:425,
-    desc:"Consumer lending hub. Takes over the indirect applications while DecisionLender is out: the data from the full application is keyed in by hand (the application documents go to the network drive), and the loan then flows to COCC as normal. Should be able to produce the closing documents through Wolters Kluwer; how that works is still to be confirmed." },
+    desc:"Consumer lending hub. Takes over the indirect applications while DecisionLender is out: the application data from DealerTrack Tech and RouteOne is keyed in by hand (the documents go to the network drive), and the loan then flows to COCC as normal. Should be able to produce the closing documents through Wolters Kluwer; how that works is still to be confirmed." },
   { ref:"cocc",           x:1740, y:425,
     desc:"Core banking platform and system of record. Receives the loans from LoanWriter through its normal direct connection." },
   { id:"closingdocs",     name:"Closing documents", type:"Open question", tag:"?", icon:"?", kind:"question",
@@ -713,9 +711,8 @@ LENDING_CONTINUITY.edges = [
   { from:"decisionlender", to:"routeone",      flow:"down", note:"MeridianLink outage · unavailable" },
   { from:"transunioni",    to:"dealertrack",   flow:"both", note:"Pulls our credit reports" },
   { from:"transunioni",    to:"routeone",      flow:"both", note:"Pulls our credit reports" },
-  { from:"dealertrack",    to:"fullapp",       flow:"one",  note:"Completed application" },
-  { from:"routeone",       to:"fullapp",       flow:"one",  note:"Completed application" },
-  { from:"fullapp",        to:"loanwriter",    flow:"one",  manual:true, note:"Application data keyed into LoanWriter by hand" },
+  { from:"dealertrack",    to:"loanwriter",    flow:"one",  manual:true, keyed:true, note:"Application data keyed into LoanWriter by hand" },
+  { from:"routeone",       to:"loanwriter",    flow:"one",  manual:true, keyed:true, note:"Application data keyed into LoanWriter by hand" },
   { from:"loanwriter",     to:"cocc",          flow:"both", note:"Direct connection · normal flow" },
   { from:"dealertrack",    to:"networkdrive",  flow:"one",  manual:true, note:"Documents saved to the network drive for storage" },
   { from:"routeone",       to:"networkdrive",  flow:"one",  manual:true, note:"Documents saved to the network drive for storage" },
@@ -730,7 +727,7 @@ LENDING_CONTINUITY.lanes = [
   { label:"Document storage",  x:710,  y:60,  w:340, h:140, units:[] },
   { label:"Credit bureau",     x:50,   y:260, w:340, h:330, units:[] },
   { label:"Dealer platforms",  x:430,  y:260, w:340, h:330, units:[] },
-  { label:"Manual handoff",    x:810,  y:260, w:340, h:330, units:[] },
+  { label:"Manual key-in",     x:810,  y:260, w:340, h:330, units:[] },
   { label:"Consumer lending",  x:1190, y:260, w:340, h:330, units:[] },
   { label:"Core banking",      x:1570, y:260, w:340, h:330, units:[] },
   { label:"Open question · closing documents", x:430, y:660, w:1100, h:190, units:[] }
@@ -752,12 +749,12 @@ const FLOW = {
   one:    { label:"One-way",        color:"#8ea6ff" },
   none:   { label:"No integration", color:"#6b7c8f" },
   inactive: { label:"Not active",   color:"#8193a8" },
-  down:   { label:"Out of service", color:"#ff6b6b" },
+  down:   { label:"Out of service", color:"#8c9aab" },
   tbd:    { label:"To be confirmed", color:"#ffc15e" },
   unmapped: { label:"Not mapped yet", color:"#6f849b" }
 };
-const MANUAL_COLOR = "#ff8fc8";
-const edgeColor = e => e.manual ? MANUAL_COLOR : FLOW[e.flow].color;
+const MANUAL_COLOR = "#ff8fc8", KEYED_COLOR = "#ff4d4d";
+const edgeColor = e => e.keyed ? KEYED_COLOR : e.manual ? MANUAL_COLOR : FLOW[e.flow].color;
 
 const KIND_LABEL = { ai:"AI provider", smallbiz:"Small business hub", indirect:"Indirect hub", core:"Core platform", mortgage:"Mortgage hub", commercial:"Commercial hub", consumer:"Consumer hub", integration:"Integration", storage:"Cold storage", construction:"Construction", question:"Open question" };
 // Legend swatch for each coloured kind, in legend order: [colour token prefix from :root, label]
@@ -941,9 +938,9 @@ function buildEdge(e, i) {
 // Legend: the connection styles and system types that appear in the view
 function buildLegend(v) {
   const item = (mark, text) => { const d = el("div", "legend-item"); d.append(mark, ` ${text}`); return d; };
-  const line = key => { const i = el("i", key === "both" || key === "one" ? "lg" : `lg ${key}`); i.style.setProperty("--ec", key === "manual" ? MANUAL_COLOR : FLOW[key].color); return i; };
+  const line = key => { const i = el("i", key === "both" || key === "one" ? "lg" : `lg ${key}`); i.style.setProperty("--ec", key === "keyed" ? KEYED_COLOR : key === "manual" ? MANUAL_COLOR : FLOW[key].color); return i; };
   const swatch = (bg, cls) => { const i = el("i", cls ? `swatch ${cls}` : "swatch"); i.style.background = bg; return i; };
-  const flows = new Set(v.edges.map(e => e.manual ? "manual" : e.flow));
+  const flows = new Set(v.edges.map(e => e.keyed ? "keyed" : e.manual ? "manual" : e.flow));
   const ov = v.id === "overview";
   v.legend = FLOW_INFO.filter(f => flows.has(f.key)).map(f => item(line(f.key), ov && f.key === "both" ? "Exchanges data" : f.label));
   const kinds = new Set(v.nodes.map(n => n.kind));
@@ -1228,7 +1225,7 @@ function select(id) {
     row.style.setProperty("--ec", edgeColor(c.edge));
     const f = c.edge.flow, src = view.byId[c.edge.from].name, dst = view.byId[c.edge.to].name;
     const base = f === "one" ? `${src} → ${dst}` : (c.edge.label || FLOW[f].label);
-    const flowText = c.edge.manual ? `Manual, ${f === "one" ? base : "bidirectional"}` : (f === "one" ? `One-way, ${base}` : base);
+    const flowText = c.edge.manual ? `${c.edge.keyed ? "Manual key-in" : "Manual"}, ${f === "one" ? base : "bidirectional"}` : (f === "one" ? `One-way, ${base}` : base);
     row.innerHTML = `<span class="conn-arrow"></span><span><span class="conn-name"></span><span class="conn-note"></span>${c.edge.note ? '<span class="conn-note warn"></span>' : ""}</span>`;
     row.querySelector(".conn-arrow").textContent = c.arrow;
     row.querySelector(".conn-name").textContent = c.other.name;
@@ -1509,8 +1506,8 @@ $("download").addEventListener("click", async () => {
 // Built from the live view each time (current filter and node positions), then shown
 // only by the print stylesheet. Page 1 is the map and legend, then a systems directory.
 // From the overview, page 1 is the overview, then a directory for each mapped area.
-const PRINT_COLOR = { both:"#12a191", one:"#4f6be6", manual:"#d6428c", inactive:"#8a9aac", none:"#8a9aac", unmapped:"#9aa8b8", down:"#d64545", tbd:"#d08a12" };
-const printColor = e => e.manual ? PRINT_COLOR.manual : PRINT_COLOR[e.flow];
+const PRINT_COLOR = { both:"#12a191", one:"#4f6be6", manual:"#d6428c", inactive:"#8a9aac", none:"#8a9aac", unmapped:"#9aa8b8", down:"#8a9aac", tbd:"#d08a12", keyed:"#d92b2b" };
+const printColor = e => e.keyed ? PRINT_COLOR.keyed : e.manual ? PRINT_COLOR.manual : PRINT_COLOR[e.flow];
 const KIND_INFO = {
   core:         ["Core banking", "System of record for accounts and loans"],
   mortgage:     ["Mortgage", "Residential mortgage origination"],
@@ -1528,6 +1525,7 @@ const FLOW_INFO = [
   { key:"both",     label:"Bidirectional",    text:"Automated integration; data moves both ways." },
   { key:"one",      label:"One-way",          text:"Automated feed in the direction of the arrow." },
   { key:"manual",   label:"Manual process",   text:"Data is moved by hand (re-keying, imaging or upload)." },
+  { key:"keyed",    label:"Manual key-in",    text:"Data is keyed in by hand." },
   { key:"inactive", label:"Not active (API)", text:"Connection is available or planned but not in use." },
   { key:"none",     label:"No integration",   text:"Related systems with no data exchange." },
   { key:"unmapped", label:"Not mapped yet",   text:"The area's systems have not been added to the atlas yet." },
@@ -1536,7 +1534,7 @@ const FLOW_INFO = [
 ];
 const lineSample = key => {
   const svg = svgEl("svg", { width:34, height:10, viewBox:"0 0 34 10" });
-  const dash = { manual:"6 4", inactive:"5 5", none:"1.5 5", unmapped:"1.5 5", down:"1.5 4", tbd:"6 4" }[key];
+  const dash = { manual:"6 4", keyed:"6 4", inactive:"5 5", none:"1.5 5", unmapped:"1.5 5", down:"1.5 4", tbd:"6 4" }[key];
   svg.appendChild(svgEl("line", { x1:1, y1:5, x2:33, y2:5, stroke:PRINT_COLOR[key], "stroke-width":2.4, "stroke-linecap":"round", ...(dash ? { "stroke-dasharray":dash } : {}) }));
   if (key === "one") svg.appendChild(svgEl("path", { d:"M 15 1.5 L 20 5 L 15 8.5", fill:"none", stroke:PRINT_COLOR.one, "stroke-width":2, "stroke-linecap":"round", "stroke-linejoin":"round" }));
   return svg;
@@ -1576,7 +1574,7 @@ function directory(v, nodes, edges, date, heading) {
       connectionsOf(v, n.id).filter(c => ids.has(c.other.id) && edges.includes(c.edge)).forEach(c => {
         const row = el("span", "p-conn"), arrow = el("em", null, c.edge.flow === "one" ? (c.edge.from === n.id ? "→" : "←") : ARROW[c.edge.flow]);
         arrow.style.color = printColor(c.edge);
-        const extra = [c.edge.manual && "manual", c.edge.flow === "inactive" && "not active", c.edge.flow === "down" && "out of service", c.edge.flow === "tbd" && "to be confirmed", c.other.portal && `in ${c.other.home.label}`].filter(Boolean).join(", ");
+        const extra = [c.edge.manual && (c.edge.keyed ? "manual key-in" : "manual"), c.edge.flow === "inactive" && "not active", c.edge.flow === "down" && "out of service", c.edge.flow === "tbd" && "to be confirmed", c.other.portal && `in ${c.other.home.label}`].filter(Boolean).join(", ");
         row.append(arrow, c.other.name + (extra ? ` (${extra})` : ""));
         conns.appendChild(row);
       });
@@ -1636,7 +1634,7 @@ function buildPrint() {
 
   // Legend
   const legend = el("div", "p-legend");
-  const flows = new Set(visEdges.map(e => e.manual ? "manual" : e.flow));
+  const flows = new Set(visEdges.map(e => e.keyed ? "keyed" : e.manual ? "manual" : e.flow));
   const colA = el("div"); colA.appendChild(el("h3", null, "Connections"));
   FLOW_INFO.filter(f => flows.has(f.key)).forEach(f => colA.appendChild(ov && f.key === "both"
     ? legendRow(lineSample("both"), "Exchanges data", "The area's systems exchange data with the core. Each area's own map shows the individual integrations.")
@@ -1663,8 +1661,9 @@ function buildPrint() {
     ...(mappedAreas.length ? [`Systems in ${mappedAreas.map(a => a.label).join(", ")} are listed on the following pages.`] : [])
   ] : view.plan ? [
     "Shaded panels group the steps of the plan, left to right.",
-    ...(vis.some(n => n.status === "down") ? ["Red dashed systems and lines are out of service."] : []),
-    ...(visEdges.some(e => e.manual) ? ["Pink dashed lines are manual steps."] : []),
+    ...(vis.some(n => n.status === "down") ? ["Systems tagged OUT, and their grey dotted lines, are out of service."] : []),
+    ...(visEdges.some(e => e.keyed) ? ["Red dashed lines are data keyed in by hand."] : []),
+    ...(visEdges.some(e => e.manual && !e.keyed) ? ["Pink dashed lines are other manual steps."] : []),
     ...(visEdges.some(e => e.flow === "tbd") ? ["Amber dashed lines and question marks are open questions still to be answered."] : []),
     "System details and connections are listed on the following page."
   ] : [

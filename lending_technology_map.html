@@ -680,8 +680,8 @@ const MAPS = { lending:LENDING };
 const LENDING_CONTINUITY = {
   id:"lending-continuity", area:"lending", label:"Continuity plan",
   title:"Indirect lending continuity plan",
-  blurb:"Backup plan while MeridianLink's DecisionLender is out: TransUnion credit through DealerTrack and RouteOne, with the application data keyed into LoanWriter by hand and the documents stored on a network drive.",
-  W:1960, H:900,
+  blurb:"Backup plan while MeridianLink's DecisionLender is out: TransUnion credit through DealerTrack and RouteOne, application data keyed into LoanWriter by hand, and documents (closing docs from DealerTrack) stored on a network drive.",
+  W:1960, H:660,
   center:"loanwriter"
 };
 
@@ -691,19 +691,15 @@ LENDING_CONTINUITY.nodes = [
   { ref:"transunioni",    x:220, y:425,
     desc:"Pulls our credit reports for DealerTrack Tech and RouteOne directly while DecisionLender is out (normally TransUnion feeds DecisionLender)." },
   { ref:"dealertrack",    x:600, y:330,
-    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Its documents are saved to the network drive for storage, and the application data is keyed into LoanWriter by hand. Open question: does it generate the closing documents?" },
+    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Handles all the documents for these loans, including the closing documents; they are saved to the network drive for storage. The application data is keyed into LoanWriter by hand." },
   { ref:"routeone",       x:600, y:520,
-    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Its documents are saved to the network drive for storage, and the application data is keyed into LoanWriter by hand. Open question: does it generate the closing documents?" },
+    desc:"Dealer platform. While DecisionLender is out, it pulls our TransUnion credit reports itself. Its documents are saved to the network drive for storage, and the application data is keyed into LoanWriter by hand. DealerTrack Tech handles the closing documents." },
   { ref:"loanwriter",     x:1360, y:425,
-    desc:"Consumer lending hub. Takes over the indirect applications while DecisionLender is out: the application data from DealerTrack Tech and RouteOne is keyed in by hand (the documents go to the network drive), and the loan then flows to COCC as normal. Should be able to produce the closing documents through Wolters Kluwer; how that works is still to be confirmed." },
+    desc:"Consumer lending hub. Takes over the indirect applications while DecisionLender is out: the application data from DealerTrack Tech and RouteOne is keyed in by hand (the documents go to the network drive), and the loan then flows to COCC as normal. Its approval documents are saved to the network drive by hand. Closing documents come from DealerTrack Tech." },
   { ref:"cocc",           x:1740, y:425,
     desc:"Core banking platform and system of record. Receives the loans from LoanWriter through its normal direct connection." },
-  { id:"closingdocs",     name:"Closing documents", type:"Open question", tag:"?", icon:"?", kind:"question",
-    x:980, y:740,  desc:"Open question: where do the closing documents come from? Do DealerTrack Tech and RouteOne generate them, or does LoanWriter make them for us? LoanWriter should be able to through Wolters Kluwer, but how exactly that works still has to be figured out." },
   { id:"networkdrive",    name:"Network drive",    type:"Document storage", tag:"DEFAULT", icon:"ND", kind:"storage",
-    x:880, y:130,  desc:"Under this plan, document storage defaults to a network drive. The documents from DealerTrack Tech and RouteOne are saved there for storage." },
-  { id:"wolterskluwer",   name:"Wolters Kluwer",   type:"Loan documents", icon:"WK", kind:"integration",
-    x:1360, y:740, desc:"Loan document provider. LoanWriter should be able to produce the closing documents through Wolters Kluwer; how exactly that works is still to be confirmed." }
+    x:880, y:130,  desc:"Under this plan, document storage defaults to a network drive. The documents from DealerTrack Tech (including closing documents) and RouteOne are saved there for storage, and LoanWriter's approval documents are saved there by hand." },
 ];
 
 LENDING_CONTINUITY.edges = [
@@ -714,12 +710,9 @@ LENDING_CONTINUITY.edges = [
   { from:"dealertrack",    to:"loanwriter",    flow:"one",  manual:true, keyed:true, note:"Application data keyed into LoanWriter by hand" },
   { from:"routeone",       to:"loanwriter",    flow:"one",  manual:true, keyed:true, note:"Application data keyed into LoanWriter by hand" },
   { from:"loanwriter",     to:"cocc",          flow:"both", note:"Direct connection · normal flow" },
+  { from:"loanwriter",     to:"networkdrive",  flow:"one",  manual:true, note:"Approval documents saved to the network drive", c1:[170, -300], c2:[320, 0] },
   { from:"dealertrack",    to:"networkdrive",  flow:"one",  manual:true, note:"Documents saved to the network drive for storage" },
   { from:"routeone",       to:"networkdrive",  flow:"one",  manual:true, note:"Documents saved to the network drive for storage" },
-  { from:"dealertrack",    to:"closingdocs",   flow:"tbd",  note:"Option 1: does DealerTrack generate the closing docs?" },
-  { from:"routeone",       to:"closingdocs",   flow:"tbd",  note:"Option 1: does RouteOne generate the closing docs?" },
-  { from:"loanwriter",     to:"wolterskluwer", flow:"tbd",  note:"Option 2: LoanWriter makes them via Wolters Kluwer · how it works TBD" },
-  { from:"wolterskluwer",  to:"closingdocs",   flow:"tbd",  note:"Option 2: closing docs from LoanWriter via Wolters Kluwer" }
 ];
 
 LENDING_CONTINUITY.lanes = [
@@ -730,13 +723,11 @@ LENDING_CONTINUITY.lanes = [
   { label:"Manual key-in",     x:810,  y:260, w:340, h:330, units:[] },
   { label:"Consumer lending",  x:1190, y:260, w:340, h:330, units:[] },
   { label:"Core banking",      x:1570, y:260, w:340, h:330, units:[] },
-  { label:"Open question · closing documents", x:430, y:660, w:1100, h:190, units:[] }
 ];
 
-LENDING_CONTINUITY.captions = [
-  { text:"Dealer platforms generate them?", x:640, y:830, units:[] },
-  { text:"Or LoanWriter via Wolters Kluwer?", x:1330, y:830, units:[] }
-];
+
+
+LENDING_CONTINUITY.captions = [];
 
 LENDING_CONTINUITY.units = [];
 
